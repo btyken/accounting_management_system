@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(ls /usr/local/bin/ 2>/dev/null | grep -E \"node|npm\" ; ls /opt/homebrew/bin/ 2>/dev/null | grep -E \"node|npm\" ; ls /opt/homebrew/opt/ 2>/dev/null | grep node)",
+      "Bash(ls /Users/btyken/.volta/bin/ 2>/dev/null | head -5 ; ls /Users/btyken/.nvm/ 2>/dev/null | head -5 ; ls /Users/btyken/.fnm/ 2>/dev/null | head -3)",
+      "Bash(find /Applications /usr/local /opt -name \"node\" -type f 2>/dev/null | head -5)"
+    ]
+  }
+}

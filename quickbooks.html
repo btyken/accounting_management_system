@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuickBooks — Accounting</title>
+<style>
+  :root {
+    --green: #2CA01C;
+    --green-dark: #1e7a14;
+    --green-light: #e8f5e6;
+    --sidebar-bg: #1a2e1a;
+    --sidebar-hover: #2e4a2e;
+    --sidebar-active: #2CA01C;
+    --text: #1a1a1a;
+    --text-muted: #6b7280;
+    --border: #e5e7eb;
+    --bg: #f3f4f6;
+    --white: #ffffff;
+    --red: #dc2626;
+    --yellow: #d97706;
+    --blue: #2563eb;
+    --shadow: 0 1px 3px rgba(0,0,0,.12), 0 1px 2px rgba(0,0,0,.08);
+    --shadow-lg: 0 4px 16px rgba(0,0,0,.12);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); display: flex; height: 100vh; overflow: hidden; font-size: 14px; }
+
+  /* ── Sidebar ── */
+  #sidebar {
+    width: 220px; min-width: 220px; background: var(--sidebar-bg); color: #cdd9cd;
+    display: flex; flex-direction: column; height: 100vh; overflow-y: auto;
+  }
+  .sidebar-logo {
+    padding: 20px 18px 14px; font-size: 18px; font-weight: 700; color: #fff;
+    border-bottom: 1px solid rgba(255,255,255,.08); display: flex; align-items: center; gap: 8px;
+  }
+  .sidebar-logo span { color: var(--green); }
+  .sidebar-section { padding: 10px 0; }
+  .sidebar-label { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: #6b8c6b; padding: 6px 18px 4px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px; padding: 9px 18px;
+    cursor: pointer; color: #cdd9cd; font-size: 13.5px; transition: background .15s, color .15s;
+    border-left: 3px solid transparent;
+  }
+  .nav-item:hover { background: var(--sidebar-hover); color: #fff; }
+  .nav-item.active { background: var(--sidebar-hover); color: #fff; border-left-color: var(--green); }
+  .nav-icon { font-size: 16px; width: 20px; text-align: center; }
+
+  /* ── Main ── */
+  #main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  #topbar {
+    background: var(--white); border-bottom: 1px solid var(--border);
+    padding: 0 28px; height: 56px; display: flex; align-items: center; justify-content: space-between;
+    box-shadow: var(--shadow); z-index: 10;
+  }
+  .topbar-title { font-size: 18px; font-weight: 600; }
+  .topbar-actions { display: flex; gap: 10px; align-items: center; }
+  #content { flex: 1; overflow-y: auto; padding: 28px; }
+
+  /* ── Buttons ── */
+  .btn {
+    padding: 8px 16px; border-radius: 6px; border: none; cursor: pointer;
+    font-size: 13.5px; font-weight: 500; transition: background .15s, transform .1s;
+  }
+  .btn:active { transform: scale(.98); }
+  .btn-primary { background: var(--green); color: #fff; }
+  .btn-primary:hover { background: var(--green-dark); }
+  .btn-secondary { background: var(--white); color: var(--text); border: 1px solid var(--border); }
+  .btn-secondary:hover { background: var(--bg); }
+  .btn-danger { background: var(--red); color: #fff; }
+  .btn-danger:hover { background: #b91c1c; }
+  .btn-sm { padding: 5px 10px; font-size: 12.5px; }
+
+  /* ── Cards ── */
+  .card { background: var(--white); border-radius: 10px; box-shadow: var(--shadow); padding: 22px; }
+  .card-title { font-size: 13px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; }
+  .card-value { font-size: 26px; font-weight: 700; }
+  .card-value.green { color: var(--green); }
+  .card-value.red { color: var(--red); }
+  .card-value.blue { color: var(--blue); }
+
+  /* ── Grid ── */
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 24px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+
+  /* ── Tables ── */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th { background: var(--bg); color: var(--text-muted); font-weight: 600; text-align: left; padding: 10px 14px; border-bottom: 2px solid var(--border); white-space: nowrap; }
+  td { padding: 10px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #f9fafb; }
+  .tr-total td { font-weight: 700; background: var(--bg); border-top: 2px solid var(--border); }
+
+  /* ── Badges ── */
+  .badge { display: inline-block; padding: 3px 9px; border-radius: 99px; font-size: 11.5px; font-weight: 600; text-transform: capitalize; }
+  .badge-green { background: #d1fae5; color: #065f46; }
+  .badge-yellow { background: #fef3c7; color: #92400e; }
+  .badge-red { background: #fee2e2; color: #991b1b; }
+  .badge-blue { background: #dbeafe; color: #1e40af; }
+  .badge-gray { background: #f3f4f6; color: #374151; }
+
+  /* ── Forms ── */
+  .form-group { margin-bottom: 16px; }
+  label { display: block; font-size: 12.5px; font-weight: 600; color: var(--text-muted); margin-bottom: 5px; text-transform: uppercase; letter-spacing: .04em; }
+  input, select, textarea {
+    width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: 6px;
+    font-size: 13.5px; color: var(--text); outline: none; transition: border-color .15s;
+    background: var(--white);
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(44,160,28,.1); }
+  textarea { resize: vertical; min-height: 70px; }
+
+  /* ── Modal ── */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,.45);
+    z-index: 1000; align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--white); border-radius: 12px; box-shadow: var(--shadow-lg);
+    width: 640px; max-width: 95vw; max-height: 90vh; overflow-y: auto;
+  }
+  .modal-header {
+    padding: 20px 24px 0; display: flex; justify-content: space-between; align-items: center;
+    font-size: 17px; font-weight: 700;
+  }
+  .modal-close { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--text-muted); line-height: 1; }
+  .modal-close:hover { color: var(--text); }
+  .modal-body { padding: 20px 24px; }
+  .modal-footer { padding: 0 24px 20px; display: flex; justify-content: flex-end; gap: 10px; }
+
+  /* ── Page header ── */
+  .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+  .page-header h2 { font-size: 20px; font-weight: 700; }
+
+  /* ── Section headers ── */
+  .section-header { font-size: 15px; font-weight: 700; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 2px solid var(--border); }
+
+  /* ── Invoice specific ── */
+  .line-items { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+  .line-items th, .line-items td { padding: 8px 6px; }
+  .line-items th { background: var(--bg); font-size: 12px; }
+  .line-items input { padding: 6px 8px; }
+  .line-items .del-btn { background: none; border: none; color: var(--red); cursor: pointer; font-size: 16px; }
+  .invoice-totals { text-align: right; margin-top: 10px; }
+  .invoice-totals table { width: auto; margin-left: auto; }
+  .invoice-totals td { padding: 4px 10px; }
+  .invoice-totals .total-row td { font-weight: 700; font-size: 15px; border-top: 2px solid var(--border); }
+
+  /* ── Report ── */
+  .report-section { margin-bottom: 28px; }
+  .report-section-title { font-size: 14px; font-weight: 700; padding: 8px 12px; background: #f0fdf0; border-left: 4px solid var(--green); margin-bottom: 0; }
+  .report-row td { padding: 7px 14px; }
+  .report-group td:first-child { padding-left: 28px; color: var(--text-muted); }
+  .report-subtotal td { font-weight: 600; background: #f9fafb; }
+  .report-total { font-weight: 700; font-size: 15px; }
+  .report-total td { background: var(--green-light); border-top: 2px solid var(--green); padding: 10px 14px; }
+
+  /* ── Chart of accounts ── */
+  .acc-type-header td { background: var(--sidebar-bg); color: #fff; font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+
+  /* ── Dashboard chart ── */
+  .bar-chart { display: flex; align-items: flex-end; gap: 12px; height: 120px; padding-top: 10px; }
+  .bar-col { display: flex; flex-direction: column; align-items: center; gap: 5px; flex: 1; }
+  .bar { width: 100%; border-radius: 4px 4px 0 0; transition: height .3s; min-height: 3px; }
+  .bar-income { background: var(--green); }
+  .bar-expense { background: #f87171; }
+  .bar-label { font-size: 10px; color: var(--text-muted); text-align: center; }
+  .legend { display: flex; gap: 16px; margin-top: 10px; font-size: 12px; }
+  .legend-item { display: flex; align-items: center; gap: 5px; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 2px; }
+
+  /* ── Amount formatting ── */
+  .amount-pos { color: var(--green); font-weight: 600; }
+  .amount-neg { color: var(--red); font-weight: 600; }
+
+  /* ── Scrollbar ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: #9ca3af; }
+
+  /* ── Tabs ── */
+  .tabs { display: flex; gap: 2px; border-bottom: 2px solid var(--border); margin-bottom: 20px; }
+  .tab { padding: 9px 18px; cursor: pointer; font-weight: 500; color: var(--text-muted); border-bottom: 2px solid transparent; margin-bottom: -2px; transition: color .15s; }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--green); border-bottom-color: var(--green); }
+
+  /* ── Empty state ── */
+  .empty { text-align: center; padding: 50px 20px; color: var(--text-muted); }
+  .empty-icon { font-size: 40px; margin-bottom: 12px; }
+  .empty p { margin-bottom: 14px; }
+
+  .text-right { text-align: right; }
+  .text-center { text-align: center; }
+  .text-muted { color: var(--text-muted); }
+  .mt-4 { margin-top: 16px; }
+  .flex { display: flex; }
+  .gap-2 { gap: 8px; }
+  .items-center { align-items: center; }
+  .justify-between { justify-content: space-between; }
+  .w-full { width: 100%; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; }
+  .grid-2-1 { display: grid; grid-template-columns: 2fr 1fr; gap: 18px; }
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<nav id="sidebar">
+  <div class="sidebar-logo">
+    <span>●</span> QuickBooks
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">Overview</div>
+    <div class="nav-item active" onclick="navigate('dashboard')">
+      <span class="nav-icon">📊</span> Dashboard
+    </div>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">Accounting</div>
+    <div class="nav-item" onclick="navigate('accounts')">
+      <span class="nav-icon">📒</span> Chart of Accounts
+    </div>
+    <div class="nav-item" onclick="navigate('transactions')">
+      <span class="nav-icon">↕️</span> Transactions
+    </div>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">Money In / Out</div>
+    <div class="nav-item" onclick="navigate('invoices')">
+      <span class="nav-icon">🧾</span> Invoices
+    </div>
+    <div class="nav-item" onclick="navigate('expenses')">
+      <span class="nav-icon">💳</span> Expenses
+    </div>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">Reports</div>
+    <div class="nav-item" onclick="navigate('pl')">
+      <span class="nav-icon">📈</span> Profit & Loss
+    </div>
+    <div class="nav-item" onclick="navigate('balance')">
+      <span class="nav-icon">⚖️</span> Balance Sheet
+    </div>
+  </div>
+</nav>
+
+<!-- Main -->
+<div id="main">
+  <div id="topbar">
+    <div class="topbar-title" id="page-title">Dashboard</div>
+    <div class="topbar-actions" id="topbar-actions"></div>
+  </div>
+  <div id="content"></div>
+</div>
+
+<!-- Invoice Modal -->
+<div class="modal-overlay" id="invoice-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span id="invoice-modal-title">New Invoice</span>
+      <button class="modal-close" onclick="closeModal('invoice-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="grid-3">
+        <div class="form-group">
+          <label>Customer Name</label>
+          <input type="text" id="inv-customer" placeholder="Customer / Company">
+        </div>
+        <div class="form-group">
+          <label>Invoice Date</label>
+          <input type="date" id="inv-date">
+        </div>
+        <div class="form-group">
+          <label>Due Date</label>
+          <input type="date" id="inv-due">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Line Items</label>
+        <table class="line-items" id="line-items-table">
+          <thead><tr>
+            <th style="width:40%">Description</th>
+            <th style="width:15%">Qty</th>
+            <th style="width:20%">Rate ($)</th>
+            <th style="width:20%">Amount</th>
+            <th style="width:5%"></th>
+          </tr></thead>
+          <tbody id="line-items-body"></tbody>
+        </table>
+        <button class="btn btn-secondary btn-sm" onclick="addLineItem()">+ Add Line</button>
+      </div>
+      <div class="invoice-totals">
+        <table>
+          <tr><td class="text-muted">Subtotal:</td><td id="inv-subtotal" class="text-right">$0.00</td></tr>
+          <tr><td class="text-muted">Tax (0%):</td><td class="text-right">$0.00</td></tr>
+          <tr class="total-row"><td>Total:</td><td id="inv-total" class="text-right">$0.00</td></tr>
+        </table>
+      </div>
+      <div class="form-group mt-4">
+        <label>Notes</label>
+        <textarea id="inv-notes" placeholder="Payment terms, notes..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('invoice-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveInvoice()">Save Invoice</button>
+    </div>
+  </div>
+</div>
+
+<!-- Expense Modal -->
+<div class="modal-overlay" id="expense-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span>New Expense</span>
+      <button class="modal-close" onclick="closeModal('expense-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Date</label>
+          <input type="date" id="exp-date">
+        </div>
+        <div class="form-group">
+          <label>Amount ($)</label>
+          <input type="number" id="exp-amount" min="0" step="0.01" placeholder="0.00">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Vendor / Payee</label>
+          <input type="text" id="exp-vendor" placeholder="Vendor name">
+        </div>
+        <div class="form-group">
+          <label>Payment Method</label>
+          <select id="exp-method">
+            <option>Cash</option>
+            <option>Credit Card</option>
+            <option>Bank Transfer</option>
+            <option>Check</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Expense Category (Account)</label>
+        <select id="exp-account"></select>
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea id="exp-desc" placeholder="What was this expense for?"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('expense-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveExpense()">Save Expense</button>
+    </div>
+  </div>
+</div>
+
+<!-- Account Modal -->
+<div class="modal-overlay" id="account-modal">
+  <div class="modal" style="width:400px">
+    <div class="modal-header">
+      <span id="account-modal-title">New Account</span>
+      <button class="modal-close" onclick="closeModal('account-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Account Number</label>
+        <input type="text" id="acc-code" placeholder="e.g. 1050">
+      </div>
+      <div class="form-group">
+        <label>Account Name</label>
+        <input type="text" id="acc-name" placeholder="e.g. Petty Cash">
+      </div>
+      <div class="form-group">
+        <label>Account Type</label>
+        <select id="acc-type">
+          <option>Asset</option>
+          <option>Liability</option>
+          <option>Equity</option>
+          <option>Revenue</option>
+          <option>Expense</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Opening Balance ($)</label>
+        <input type="number" id="acc-balance" value="0" step="0.01">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('account-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveAccount()">Save Account</button>
+    </div>
+  </div>
+</div>
+
+<!-- Transaction Modal -->
+<div class="modal-overlay" id="txn-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span>New Journal Entry</span>
+      <button class="modal-close" onclick="closeModal('txn-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Date</label>
+          <input type="date" id="txn-date">
+        </div>
+        <div class="form-group">
+          <label>Reference #</label>
+          <input type="text" id="txn-ref" placeholder="JE-001">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <input type="text" id="txn-desc" placeholder="Journal entry description">
+      </div>
+      <div class="form-group">
+        <label>Entries (Debits & Credits)</label>
+        <table class="line-items" id="txn-entries-table">
+          <thead><tr>
+            <th style="width:45%">Account</th>
+            <th style="width:22%">Debit ($)</th>
+            <th style="width:22%">Credit ($)</th>
+            <th style="width:11%"></th>
+          </tr></thead>
+          <tbody id="txn-entries-body"></tbody>
+        </table>
+        <button class="btn btn-secondary btn-sm" onclick="addTxnEntry()">+ Add Entry</button>
+        <div id="txn-balance-check" class="mt-4" style="font-size:13px;"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('txn-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveTransaction()">Post Entry</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── DATA STORE ──────────────────────────────────────────────
+const DB = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)) || null; } catch { return null; } },
+  set(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
+};
+
+// Default chart of accounts
+const DEFAULT_ACCOUNTS = [
+  { id: 'a1',  code: '1000', name: 'Cash',                   type: 'Asset',     balance: 10000 },
+  { id: 'a2',  code: '1010', name: 'Accounts Receivable',    type: 'Asset',     balance: 0 },
+  { id: 'a3',  code: '1020', name: 'Inventory',              type: 'Asset',     balance: 0 },
+  { id: 'a4',  code: '1500', name: 'Equipment',              type: 'Asset',     balance: 5000 },
+  { id: 'a5',  code: '2000', name: 'Accounts Payable',       type: 'Liability', balance: 0 },
+  { id: 'a6',  code: '2100', name: 'Credit Card Payable',    type: 'Liability', balance: 500 },
+  { id: 'a7',  code: '2200', name: 'Loans Payable',          type: 'Liability', balance: 3000 },
+  { id: 'a8',  code: '3000', name: 'Owner\'s Equity',        type: 'Equity',    balance: 11500 },
+  { id: 'a9',  code: '3100', name: 'Retained Earnings',      type: 'Equity',    balance: 0 },
+  { id: 'a10', code: '4000', name: 'Sales Revenue',          type: 'Revenue',   balance: 0 },
+  { id: 'a11', code: '4100', name: 'Service Revenue',        type: 'Revenue',   balance: 0 },
+  { id: 'a12', code: '5000', name: 'Cost of Goods Sold',     type: 'Expense',   balance: 0 },
+  { id: 'a13', code: '6000', name: 'Rent Expense',           type: 'Expense',   balance: 0 },
+  { id: 'a14', code: '6100', name: 'Utilities',              type: 'Expense',   balance: 0 },
+  { id: 'a15', code: '6200', name: 'Payroll Expense',        type: 'Expense',   balance: 0 },
+  { id: 'a16', code: '6300', name: 'Office Supplies',        type: 'Expense',   balance: 0 },
+  { id: 'a17', code: '6400', name: 'Marketing & Advertising',type: 'Expense',   balance: 0 },
+  { id: 'a18', code: '6500', name: 'Professional Fees',      type: 'Expense',   balance: 0 },
+];
+
+function getData() {
+  return {
+    accounts:     DB.get('qb_accounts')     || DEFAULT_ACCOUNTS,
+    invoices:     DB.get('qb_invoices')     || [],
+    expenses:     DB.get('qb_expenses')     || [],
+    transactions: DB.get('qb_transactions') || [],
+  };
+}
+function saveData(d) {
+  if (d.accounts)     DB.set('qb_accounts',     d.accounts);
+  if (d.invoices)     DB.set('qb_invoices',     d.invoices);
+  if (d.expenses)     DB.set('qb_expenses',     d.expenses);
+  if (d.transactions) DB.set('qb_transactions', d.transactions);
+}
+// Initialize if empty
+if (!DB.get('qb_accounts')) DB.set('qb_accounts', DEFAULT_ACCOUNTS);
+
+// ── HELPERS ─────────────────────────────────────────────────
+function fmt(n) {
+  const v = parseFloat(n) || 0;
+  return (v < 0 ? '-$' : '$') + Math.abs(v).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+function today() { return new Date().toISOString().split('T')[0]; }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+function pad(n) { return String(n).padStart(4,'0'); }
+
+function nextInvoiceNum() {
+  const d = getData();
+  return 'INV-' + pad(d.invoices.length + 1);
+}
+function nextExpNum() {
+  const d = getData();
+  return 'EXP-' + pad(d.expenses.length + 1);
+}
+
+// ── NAVIGATION ──────────────────────────────────────────────
+let currentPage = 'dashboard';
+function navigate(page) {
+  currentPage = page;
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(el => {
+    if (el.getAttribute('onclick') && el.getAttribute('onclick').includes(`'${page}'`)) el.classList.add('active');
+  });
+  const titles = { dashboard:'Dashboard', accounts:'Chart of Accounts', transactions:'Transactions', invoices:'Invoices', expenses:'Expenses', pl:'Profit & Loss', balance:'Balance Sheet' };
+  document.getElementById('page-title').textContent = titles[page] || page;
+  renderPage(page);
+}
+
+function renderPage(page) {
+  const pages = { dashboard, accounts, transactions, invoices, expenses, pl, balance };
+  if (pages[page]) pages[page]();
+}
+
+// ── MODAL HELPERS ───────────────────────────────────────────
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// ── DASHBOARD ───────────────────────────────────────────────
+function dashboard() {
+  const d = getData();
+  const tb = document.getElementById('topbar-actions');
+  tb.innerHTML = '';
+
+  const totalRevenue = d.invoices.filter(i => i.status === 'paid').reduce((s,i) => s + i.total, 0)
+    + d.transactions.reduce((s,t) => s + (t.revenueAmount || 0), 0);
+  const totalExpenses = d.expenses.reduce((s,e) => s + e.amount, 0);
+  const netIncome = totalRevenue - totalExpenses;
+  const outstanding = d.invoices.filter(i => i.status !== 'paid').reduce((s,i) => s + i.total, 0);
+  const cash = d.accounts.find(a => a.id === 'a1')?.balance || 0;
+  const expenseAccounts = d.accounts.filter(a => a.type === 'Expense');
+  const expByCategory = expenseAccounts.slice(0,6).map(a => ({
+    name: a.name.replace(' Expense','').replace(' & Advertising',''),
+    val: d.expenses.filter(e => e.accountId === a.id).reduce((s,e) => s+e.amount,0)
+  }));
+  const months = getLast6Months();
+  const monthlyData = months.map(m => {
+    const income = d.invoices.filter(i => i.status==='paid' && i.date.startsWith(m)).reduce((s,i)=>s+i.total,0);
+    const expense = d.expenses.filter(e => e.date.startsWith(m)).reduce((s,e)=>s+e.amount,0);
+    return { month: m.slice(5), income, expense };
+  });
+  const maxBar = Math.max(...monthlyData.map(m => Math.max(m.income, m.expense)), 1);
+
+  document.getElementById('content').innerHTML = `
+    <div class="grid-4">
+      <div class="card">
+        <div class="card-title">Cash Balance</div>
+        <div class="card-value blue">${fmt(cash)}</div>
+        <div class="text-muted" style="font-size:12px;margin-top:4px">Main checking account</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Total Revenue</div>
+        <div class="card-value green">${fmt(totalRevenue)}</div>
+        <div class="text-muted" style="font-size:12px;margin-top:4px">All time paid invoices</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Total Expenses</div>
+        <div class="card-value red">${fmt(totalExpenses)}</div>
+        <div class="text-muted" style="font-size:12px;margin-top:4px">All recorded expenses</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Net Income</div>
+        <div class="card-value ${netIncome >= 0 ? 'green' : 'red'}">${fmt(netIncome)}</div>
+        <div class="text-muted" style="font-size:12px;margin-top:4px">Revenue minus expenses</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="section-header">Income vs Expenses — Last 6 Months</div>
+        <div class="bar-chart" id="bar-chart">
+          ${monthlyData.map(m => `
+            <div class="bar-col">
+              <div style="display:flex;align-items:flex-end;gap:3px;height:100px;">
+                <div class="bar bar-income" style="height:${(m.income/maxBar*100).toFixed(1)}px;width:18px;" title="Income: ${fmt(m.income)}"></div>
+                <div class="bar bar-expense" style="height:${(m.expense/maxBar*100).toFixed(1)}px;width:18px;" title="Expenses: ${fmt(m.expense)}"></div>
+              </div>
+              <div class="bar-label">${m.month}</div>
+            </div>
+          `).join('')}
+        </div>
+        <div class="legend">
+          <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div> Income</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#f87171"></div> Expenses</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-header">Outstanding Invoices</div>
+        ${d.invoices.filter(i => i.status !== 'paid').length === 0
+          ? '<div class="empty"><div class="empty-icon">✅</div><p>All invoices paid!</p></div>'
+          : `<div class="table-wrap"><table>
+              <thead><tr><th>Customer</th><th>Invoice</th><th class="text-right">Amount</th><th>Due</th><th>Status</th></tr></thead>
+              <tbody>
+                ${d.invoices.filter(i=>i.status!=='paid').slice(0,5).map(i=>`
+                  <tr>
+                    <td>${i.customer}</td>
+                    <td class="text-muted">${i.number}</td>
+                    <td class="text-right">${fmt(i.total)}</td>
+                    <td class="text-muted">${i.dueDate || '—'}</td>
+                    <td><span class="badge ${statusBadge(i.status)}">${i.status}</span></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table></div>`
+        }
+        <div style="margin-top:12px;text-align:right;">
+          <strong>Outstanding: <span style="color:var(--yellow)">${fmt(outstanding)}</span></strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2 mt-4">
+      <div class="card">
+        <div class="section-header">Recent Expenses</div>
+        ${d.expenses.length === 0
+          ? '<div class="empty"><div class="empty-icon">💳</div><p>No expenses yet</p></div>'
+          : `<div class="table-wrap"><table>
+              <thead><tr><th>Date</th><th>Vendor</th><th>Category</th><th class="text-right">Amount</th></tr></thead>
+              <tbody>
+                ${d.expenses.slice(-5).reverse().map(e=>`
+                  <tr>
+                    <td class="text-muted">${e.date}</td>
+                    <td>${e.vendor}</td>
+                    <td class="text-muted">${accName(e.accountId, d)}</td>
+                    <td class="text-right amount-neg">${fmt(e.amount)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table></div>`
+        }
+      </div>
+
+      <div class="card">
+        <div class="section-header">Quick Actions</div>
+        <div style="display:flex;flex-direction:column;gap:10px;padding-top:8px;">
+          <button class="btn btn-primary w-full" onclick="navigate('invoices');setTimeout(openNewInvoice,50)">🧾 Create New Invoice</button>
+          <button class="btn btn-secondary w-full" onclick="navigate('expenses');setTimeout(openNewExpense,50)">💳 Record Expense</button>
+          <button class="btn btn-secondary w-full" onclick="navigate('pl')">📈 View P&L Report</button>
+          <button class="btn btn-secondary w-full" onclick="navigate('balance')">⚖️ View Balance Sheet</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function getLast6Months() {
+  const months = [];
+  const d = new Date();
+  for (let i = 5; i >= 0; i--) {
+    const m = new Date(d.getFullYear(), d.getMonth() - i, 1);
+    const str = m.getFullYear() + '-' + String(m.getMonth()+1).padStart(2,'0');
+    months.push(str);
+  }
+  return months;
+}
+
+function statusBadge(s) {
+  return { paid:'badge-green', sent:'badge-blue', draft:'badge-gray', overdue:'badge-red' }[s] || 'badge-gray';
+}
+function accName(id, d) {
+  return (d.accounts.find(a=>a.id===id)||{}).name || '—';
+}
+
+// ── CHART OF ACCOUNTS ────────────────────────────────────────
+let editingAccountId = null;
+function accounts() {
+  const d = getData();
+  const tb = document.getElementById('topbar-actions');
+  tb.innerHTML = `<button class="btn btn-primary" onclick="openNewAccount()">+ New Account</button>`;
+
+  const types = ['Asset','Liability','Equity','Revenue','Expense'];
+  let rows = '';
+  types.forEach(type => {
+    const accs = d.accounts.filter(a => a.type === type).sort((a,b) => a.code.localeCompare(b.code));
+    if (!accs.length) return;
+    rows += `<tr class="acc-type-header"><td colspan="5">${type}s</td></tr>`;
+    accs.forEach(a => {
+      rows += `<tr>
+        <td>${a.code}</td>
+        <td><strong>${a.name}</strong></td>
+        <td><span class="badge ${typeBadge(a.type)}">${a.type}</span></td>
+        <td class="text-right">${fmt(a.balance)}</td>
+        <td class="text-right">
+          <button class="btn btn-secondary btn-sm" onclick="editAccount('${a.id}')">Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteAccount('${a.id}')">Delete</button>
+        </td>
+      </tr>`;
+    });
+  });
+
+  document.getElementById('content').innerHTML = `
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Code</th><th>Account Name</th><th>Type</th><th class="text-right">Balance</th><th class="text-right">Actions</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function typeBadge(t) {
+  return { Asset:'badge-blue', Liability:'badge-red', Equity:'badge-green', Revenue:'badge-green', Expense:'badge-yellow' }[t] || 'badge-gray';
+}
+
+function openNewAccount() {
+  editingAccountId = null;
+  document.getElementById('account-modal-title').textContent = 'New Account';
+  document.getElementById('acc-code').value = '';
+  document.getElementById('acc-name').value = '';
+  document.getElementById('acc-type').value = 'Asset';
+  document.getElementById('acc-balance').value = '0';
+  openModal('account-modal');
+}
+function editAccount(id) {
+  const d = getData();
+  const a = d.accounts.find(x => x.id === id);
+  if (!a) return;
+  editingAccountId = id;
+  document.getElementById('account-modal-title').textContent = 'Edit Account';
+  document.getElementById('acc-code').value = a.code;
+  document.getElementById('acc-name').value = a.name;
+  document.getElementById('acc-type').value = a.type;
+  document.getElementById('acc-balance').value = a.balance;
+  openModal('account-modal');
+}
+function saveAccount() {
+  const code = document.getElementById('acc-code').value.trim();
+  const name = document.getElementById('acc-name').value.trim();
+  const type = document.getElementById('acc-type').value;
+  const balance = parseFloat(document.getElementById('acc-balance').value) || 0;
+  if (!code || !name) { alert('Code and name are required.'); return; }
+  const d = getData();
+  if (editingAccountId) {
+    const a = d.accounts.find(x => x.id === editingAccountId);
+    if (a) { a.code = code; a.name = name; a.type = type; a.balance = balance; }
+  } else {
+    d.accounts.push({ id: uid(), code, name, type, balance });
+  }
+  saveData(d);
+  closeModal('account-modal');
+  accounts();
+}
+function deleteAccount(id) {
+  if (!confirm('Delete this account?')) return;
+  const d = getData();
+  d.accounts = d.accounts.filter(a => a.id !== id);
+  saveData(d);
+  accounts();
+}
+
+// ── TRANSACTIONS ─────────────────────────────────────────────
+function transactions() {
+  const d = getData();
+  const tb = document.getElementById('topbar-actions');
+  tb.innerHTML = `<button class="btn btn-primary" onclick="openNewTransaction()">+ Journal Entry</button>`;
+
+  document.getElementById('content').innerHTML = `
+    <div class="card">
+      ${d.transactions.length === 0
+        ? `<div class="empty"><div class="empty-icon">↕️</div><p>No journal entries yet.</p><button class="btn btn-primary" onclick="openNewTransaction()">+ New Journal Entry</button></div>`
+        : `<div class="table-wrap"><table>
+            <thead><tr><th>Date</th><th>Reference</th><th>Description</th><th class="text-right">Debit</th><th class="text-right">Credit</th><th class="text-right">Actions</th></tr></thead>
+            <tbody>
+              ${d.transactions.slice().reverse().map(t => `
+                <tr>
+                  <td class="text-muted">${t.date}</td>
+                  <td><strong>${t.ref}</strong></td>
+                  <td>${t.description}</td>
+                  <td class="text-right">${fmt(t.entries.reduce((s,e)=>s+(e.debit||0),0))}</td>
+                  <td class="text-right">${fmt(t.entries.reduce((s,e)=>s+(e.credit||0),0))}</td>
+                  <td class="text-right"><button class="btn btn-danger btn-sm" onclick="deleteTxn('${t.id}')">Delete</button></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table></div>`
+      }
+    </div>
+  `;
+}
+
+function openNewTransaction() {
+  document.getElementById('txn-date').value = today();
+  const d = getData();
+  document.getElementById('txn-ref').value = 'JE-' + pad(d.transactions.length + 1);
+  document.getElementById('txn-desc').value = '';
+  document.getElementById('txn-entries-body').innerHTML = '';
+  document.getElementById('txn-balance-check').innerHTML = '';
+  addTxnEntry(); addTxnEntry();
+  openModal('txn-modal');
+}
+
+function buildAccountOptions(selectedId = '') {
+  const d = getData();
+  const types = ['Asset','Liability','Equity','Revenue','Expense'];
+  return types.map(t => {
+    const accs = d.accounts.filter(a => a.type === t);
+    if (!accs.length) return '';
+    return `<optgroup label="${t}s">${accs.map(a => `<option value="${a.id}" ${a.id===selectedId?'selected':''}>${a.code} - ${a.name}</option>`).join('')}</optgroup>`;
+  }).join('');
+}
+
+function addTxnEntry() {
+  const tbody = document.getElementById('txn-entries-body');
+  const opts = buildAccountOptions();
+  const row = document.createElement('tr');
+  row.innerHTML = `
+    <td><select onchange="checkTxnBalance()">${opts}</select></td>
+    <td><input type="number" min="0" step="0.01" placeholder="0.00" onchange="checkTxnBalance()" oninput="checkTxnBalance()"></td>
+    <td><input type="number" min="0" step="0.01" placeholder="0.00" onchange="checkTxnBalance()" oninput="checkTxnBalance()"></td>
+    <td><button class="del-btn" onclick="this.closest('tr').remove();checkTxnBalance()">✕</button></td>`;
+  tbody.appendChild(row);
+}
+
+function checkTxnBalance() {
+  const rows = document.querySelectorAll('#txn-entries-body tr');
+  let debit = 0, credit = 0;
+  rows.forEach(r => {
+    const ins = r.querySelectorAll('input');
+    debit  += parseFloat(ins[0].value) || 0;
+    credit += parseFloat(ins[1].value) || 0;
+  });
+  const el = document.getElementById('txn-balance-check');
+  const balanced = Math.abs(debit - credit) < 0.01;
+  el.innerHTML = `Debits: <strong>${fmt(debit)}</strong> &nbsp; Credits: <strong>${fmt(credit)}</strong> &nbsp;
+    <span style="color:${balanced?'var(--green)':'var(--red)'}">${balanced ? '✅ Balanced' : '⚠️ Not balanced'}</span>`;
+}
+
+function saveTransaction() {
+  const date = document.getElementById('txn-date').value;
+  const ref  = document.getElementById('txn-ref').value.trim();
+  const desc = document.getElementById('txn-desc').value.trim();
+  if (!date || !ref || !desc) { alert('Date, reference, and description are required.'); return; }
+  const rows = document.querySelectorAll('#txn-entries-body tr');
+  const entries = [];
+  let debit = 0, credit = 0;
+  rows.forEach(r => {
+    const sel = r.querySelector('select');
+    const ins = r.querySelectorAll('input');
+    const d = parseFloat(ins[0].value) || 0;
+    const c = parseFloat(ins[1].value) || 0;
+    if (d || c) { entries.push({ accountId: sel.value, debit: d, credit: c }); debit+=d; credit+=c; }
+  });
+  if (entries.length < 2) { alert('At least two entries required.'); return; }
+  if (Math.abs(debit - credit) > 0.01) { alert('Debits must equal credits.'); return; }
+  const data = getData();
+  const txn = { id: uid(), date, ref, description: desc, entries };
+  data.transactions.push(txn);
+  // Apply to account balances
+  entries.forEach(e => {
+    const acc = data.accounts.find(a => a.id === e.accountId);
+    if (!acc) return;
+    if (acc.type === 'Asset' || acc.type === 'Expense') acc.balance += (e.debit - e.credit);
+    else acc.balance += (e.credit - e.debit);
+  });
+  saveData(data);
+  closeModal('txn-modal');
+  transactions();
+}
+
+function deleteTxn(id) {
+  if (!confirm('Delete this journal entry? Account balances will be reversed.')) return;
+  const d = getData();
+  const txn = d.transactions.find(t => t.id === id);
+  if (txn) {
+    txn.entries.forEach(e => {
+      const acc = d.accounts.find(a => a.id === e.accountId);
+      if (!acc) return;
+      if (acc.type === 'Asset' || acc.type === 'Expense') acc.balance -= (e.debit - e.credit);
+      else acc.balance -= (e.credit - e.debit);
+    });
+    d.transactions = d.transactions.filter(t => t.id !== id);
+  }
+  saveData(d);
+  transactions();
+}
+
+// ── INVOICES ─────────────────────────────────────────────────
+let invoiceTab = 'all';
+function invoices() {
+  const d = getData();
+  const tb = document.getElementById('topbar-actions');
+  tb.innerHTML = `<button class="btn btn-primary" onclick="openNewInvoice()">+ New Invoice</button>`;
+
+  const tabs = ['all','draft','sent','paid','overdue'];
+  const filtered = invoiceTab === 'all' ? d.invoices : d.invoices.filter(i => i.status === invoiceTab);
+
+  document.getElementById('content').innerHTML = `
+    <div class="tabs">
+      ${tabs.map(t => `<div class="tab ${invoiceTab===t?'active':''}" onclick="invoiceTab='${t}';invoices()">${t.charAt(0).toUpperCase()+t.slice(1)} ${t==='all'?'('+d.invoices.length+')':'('+d.invoices.filter(i=>i.status===t).length+')'}</div>`).join('')}
+    </div>
+    <div class="card">
+      ${filtered.length === 0
+        ? `<div class="empty"><div class="empty-icon">🧾</div><p>No invoices found.</p><button class="btn btn-primary" onclick="openNewInvoice()">+ Create Invoice</button></div>`
+        : `<div class="table-wrap"><table>
+            <thead><tr><th>Invoice #</th><th>Customer</th><th>Date</th><th>Due Date</th><th class="text-right">Amount</th><th>Status</th><th class="text-right">Actions</th></tr></thead>
+            <tbody>
+              ${filtered.slice().reverse().map(i => `
+                <tr>
+                  <td><strong>${i.number}</strong></td>
+                  <td>${i.customer}</td>
+                  <td class="text-muted">${i.date}</td>
+                  <td class="text-muted">${i.dueDate || '—'}</td>
+                  <td class="text-right"><strong>${fmt(i.total)}</strong></td>
+                  <td><span class="badge ${statusBadge(i.status)}">${i.status}</span></td>
+                  <td class="text-right" style="white-space:nowrap">
+                    ${i.status !== 'paid' ? `<button class="btn btn-secondary btn-sm" onclick="markInvoiceSent('${i.id}')">Send</button>` : ''}
+                    ${i.status !== 'paid' ? `<button class="btn btn-primary btn-sm" onclick="markInvoicePaid('${i.id}')">Mark Paid</button>` : ''}
+                    <button class="btn btn-danger btn-sm" onclick="deleteInvoice('${i.id}')">Delete</button>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table></div>`
+      }
+    </div>
+  `;
+}
+
+function openNewInvoice() {
+  document.getElementById('invoice-modal-title').textContent = 'New Invoice';
+  document.getElementById('inv-customer').value = '';
+  document.getElementById('inv-date').value = today();
+  const due = new Date(); due.setDate(due.getDate() + 30);
+  document.getElementById('inv-due').value = due.toISOString().split('T')[0];
+  document.getElementById('inv-notes').value = '';
+  document.getElementById('line-items-body').innerHTML = '';
+  addLineItem();
+  updateInvoiceTotals();
+  openModal('invoice-modal');
+}
+
+function addLineItem() {
+  const tbody = document.getElementById('line-items-body');
+  const row = document.createElement('tr');
+  row.innerHTML = `
+    <td><input type="text" placeholder="Description" oninput="updateInvoiceTotals()"></td>
+    <td><input type="number" value="1" min="1" oninput="updateInvoiceTotals()"></td>
+    <td><input type="number" value="0" min="0" step="0.01" oninput="updateInvoiceTotals()"></td>
+    <td id="line-amt">$0.00</td>
+    <td><button class="del-btn" onclick="this.closest('tr').remove();updateInvoiceTotals()">✕</button></td>`;
+  tbody.appendChild(row);
+}
+
+function updateInvoiceTotals() {
+  let sub = 0;
+  document.querySelectorAll('#line-items-body tr').forEach(r => {
+    const ins = r.querySelectorAll('input');
+    if (ins.length < 3) return;
+    const qty = parseFloat(ins[1].value) || 0;
+    const rate = parseFloat(ins[2].value) || 0;
+    const amt = qty * rate;
+    sub += amt;
+    r.querySelector('#line-amt').textContent = fmt(amt);
+  });
+  document.getElementById('inv-subtotal').textContent = fmt(sub);
+  document.getElementById('inv-total').textContent = fmt(sub);
+}
+
+function saveInvoice() {
+  const customer = document.getElementById('inv-customer').value.trim();
+  const date = document.getElementById('inv-date').value;
+  const dueDate = document.getElementById('inv-due').value;
+  if (!customer || !date) { alert('Customer and date are required.'); return; }
+  const lineItems = [];
+  document.querySelectorAll('#line-items-body tr').forEach(r => {
+    const ins = r.querySelectorAll('input');
+    if (ins.length < 3) return;
+    const description = ins[0].value.trim();
+    const qty = parseFloat(ins[1].value) || 0;
+    const rate = parseFloat(ins[2].value) || 0;
+    if (description || qty || rate) lineItems.push({ description, qty, rate, amount: qty * rate });
+  });
+  if (!lineItems.length) { alert('Add at least one line item.'); return; }
+  const total = lineItems.reduce((s, l) => s + l.amount, 0);
+  const d = getData();
+  d.invoices.push({
+    id: uid(), number: nextInvoiceNum(), customer, date, dueDate,
+    lineItems, total, notes: document.getElementById('inv-notes').value, status: 'draft'
+  });
+  saveData(d);
+  closeModal('invoice-modal');
+  invoices();
+}
+
+function markInvoiceSent(id) {
+  const d = getData();
+  const inv = d.invoices.find(i => i.id === id);
+  if (inv) inv.status = 'sent';
+  saveData(d);
+  invoices();
+}
+
+function markInvoicePaid(id) {
+  const d = getData();
+  const inv = d.invoices.find(i => i.id === id);
+  if (!inv) return;
+  inv.status = 'paid';
+  // Credit Sales Revenue, Debit Cash
+  const cashAcc = d.accounts.find(a => a.id === 'a1');
+  const revenueAcc = d.accounts.find(a => a.id === 'a10');
+  if (cashAcc) cashAcc.balance += inv.total;
+  if (revenueAcc) revenueAcc.balance += inv.total;
+  saveData(d);
+  invoices();
+}
+
+function deleteInvoice(id) {
+  if (!confirm('Delete this invoice?')) return;
+  const d = getData();
+  d.invoices = d.invoices.filter(i => i.id !== id);
+  saveData(d);
+  invoices();
+}
+
+// ── EXPENSES ─────────────────────────────────────────────────
+function expenses() {
+  const d = getData();
+  const tb = document.getElementById('topbar-actions');
+  tb.innerHTML = `<button class="btn btn-primary" onclick="openNewExpense()">+ Record Expense</button>`;
+
+  const totalExp = d.expenses.reduce((s,e) => s + e.amount, 0);
+  const byCategory = {};
+  d.expenses.forEach(e => {
+    const name = accName(e.accountId, d);
+    byCategory[name] = (byCategory[name] || 0) + e.amount;
+  });
+
+  document.getElementById('content').innerHTML = `
+    <div class="grid-4" style="margin-bottom:20px">
+      <div class="card"><div class="card-title">Total Expenses</div><div class="card-value red">${fmt(totalExp)}</div></div>
+      <div class="card"><div class="card-title">This Month</div><div class="card-value red">${fmt(d.expenses.filter(e=>e.date.startsWith(today().slice(0,7))).reduce((s,e)=>s+e.amount,0))}</div></div>
+      <div class="card"><div class="card-title">Count</div><div class="card-value">${d.expenses.length}</div></div>
+      <div class="card"><div class="card-title">Avg Expense</div><div class="card-value">${d.expenses.length ? fmt(totalExp/d.expenses.length) : '$0.00'}</div></div>
+    </div>
+    <div class="card">
+      ${d.expenses.length === 0
+        ? `<div class="empty"><div class="empty-icon">💳</div><p>No expenses recorded yet.</p><button class="btn btn-primary" onclick="openNewExpense()">+ Record Expense</button></div>`
+        : `<div class="table-wrap"><table>
+            <thead><tr><th>Date</th><th>Ref #</th><th>Vendor</th><th>Category</th><th>Method</th><th>Description</th><th class="text-right">Amount</th><th class="text-right">Actions</th></tr></thead>
+            <tbody>
+              ${d.expenses.slice().reverse().map(e => `
+                <tr>
+                  <td class="text-muted">${e.date}</td>
+                  <td class="text-muted">${e.number}</td>
+                  <td><strong>${e.vendor}</strong></td>
+                  <td><span class="badge badge-yellow">${accName(e.accountId, d)}</span></td>
+                  <td class="text-muted">${e.method}</td>
+                  <td class="text-muted">${e.description || '—'}</td>
+                  <td class="text-right amount-neg"><strong>${fmt(e.amount)}</strong></td>
+                  <td class="text-right"><button class="btn btn-danger btn-sm" onclick="deleteExpense('${e.id}')">Delete</button></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table></div>`
+      }
+    </div>
+  `;
+}
+
+function openNewExpense() {
+  document.getElementById('exp-date').value = today();
+  document.getElementById('exp-amount').value = '';
+  document.getElementById('exp-vendor').value = '';
+  document.getElementById('exp-desc').value = '';
+  document.getElementById('exp-method').value = 'Cash';
+  const sel = document.getElementById('exp-account');
+  sel.innerHTML = buildAccountOptions();
+  // Default to first expense account
+  const d = getData();
+  const firstExp = d.accounts.find(a => a.type === 'Expense');
+  if (firstExp) sel.value = firstExp.id;
+  openModal('expense-modal');
+}
+
+function saveExpense() {
+  const date   = document.getElementById('exp-date').value;
+  const amount = parseFloat(document.getElementById('exp-amount').value);
+  const vendor = document.getElementById('exp-vendor').value.trim();
+  const accountId = document.getElementById('exp-account').value;
+  const method = document.getElementById('exp-method').value;
+  const description = document.getElementById('exp-desc').value.trim();
+  if (!date || !amount || !vendor) { alert('Date, amount, and vendor are required.'); return; }
+  if (amount <= 0) { alert('Amount must be positive.'); return; }
+  const d = getData();
+  d.expenses.push({ id: uid(), number: nextExpNum(), date, amount, vendor, accountId, method, description });
+  // Update account balances: debit expense account, credit cash
+  const expAcc  = d.accounts.find(a => a.id === accountId);
+  const cashAcc = d.accounts.find(a => a.id === 'a1');
+  if (expAcc)  expAcc.balance  += amount;
+  if (cashAcc) cashAcc.balance -= amount;
+  saveData(d);
+  closeModal('expense-modal');
+  expenses();
+}
+
+function deleteExpense(id) {
+  if (!confirm('Delete this expense?')) return;
+  const d = getData();
+  const exp = d.expenses.find(e => e.id === id);
+  if (exp) {
+    const expAcc  = d.accounts.find(a => a.id === exp.accountId);
+    const cashAcc = d.accounts.find(a => a.id === 'a1');
+    if (expAcc)  expAcc.balance  -= exp.amount;
+    if (cashAcc) cashAcc.balance += exp.amount;
+    d.expenses = d.expenses.filter(e => e.id !== id);
+  }
+  saveData(d);
+  expenses();
+}
+
+// ── PROFIT & LOSS ─────────────────────────────────────────────
+function pl() {
+  document.getElementById('topbar-actions').innerHTML = `<button class="btn btn-secondary" onclick="window.print()">🖨 Print</button>`;
+  const d = getData();
+  const revenueAccs = d.accounts.filter(a => a.type === 'Revenue');
+  const expenseAccs = d.accounts.filter(a => a.type === 'Expense');
+  const totalRevenue = revenueAccs.reduce((s,a) => s + a.balance, 0);
+  const totalExpenses = expenseAccs.reduce((s,a) => s + a.balance, 0);
+  const netIncome = totalRevenue - totalExpenses;
+
+  document.getElementById('content').innerHTML = `
+    <div class="card" style="max-width:800px;margin:0 auto;">
+      <div style="text-align:center;margin-bottom:20px;">
+        <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.08em">Financial Report</div>
+        <h2 style="font-size:22px;margin:4px 0">Profit & Loss Statement</h2>
+        <div style="color:var(--text-muted);font-size:13px">As of ${new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})}</div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <tbody>
+            <tr><td colspan="2"><div class="report-section-title">💰 Income</div></td></tr>
+            ${revenueAccs.map(a => `
+              <tr class="report-row report-group">
+                <td>${a.code} — ${a.name}</td>
+                <td class="text-right ${a.balance >= 0 ? 'amount-pos' : 'amount-neg'}">${fmt(a.balance)}</td>
+              </tr>`).join('')}
+            <tr class="report-row report-subtotal">
+              <td>Total Income</td>
+              <td class="text-right ${totalRevenue >= 0 ? 'amount-pos' : 'amount-neg'}">${fmt(totalRevenue)}</td>
+            </tr>
+            <tr><td colspan="2" style="height:12px"></td></tr>
+
+            <tr><td colspan="2"><div class="report-section-title">💸 Expenses</div></td></tr>
+            ${expenseAccs.map(a => `
+              <tr class="report-row report-group">
+                <td>${a.code} — ${a.name}</td>
+                <td class="text-right ${a.balance > 0 ? 'amount-neg' : 'amount-pos'}">${a.balance > 0 ? '-' : ''}${fmt(a.balance)}</td>
+              </tr>`).join('')}
+            <tr class="report-row report-subtotal">
+              <td>Total Expenses</td>
+              <td class="text-right amount-neg">(${fmt(totalExpenses)})</td>
+            </tr>
+            <tr><td colspan="2" style="height:12px"></td></tr>
+
+            <tr class="report-total">
+              <td>NET INCOME</td>
+              <td class="text-right ${netIncome >= 0 ? 'amount-pos' : 'amount-neg'}">${fmt(netIncome)}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+// ── BALANCE SHEET ────────────────────────────────────────────
+function balance() {
+  document.getElementById('topbar-actions').innerHTML = `<button class="btn btn-secondary" onclick="window.print()">🖨 Print</button>`;
+  const d = getData();
+  const assets      = d.accounts.filter(a => a.type === 'Asset');
+  const liabilities = d.accounts.filter(a => a.type === 'Liability');
+  const equities    = d.accounts.filter(a => a.type === 'Equity');
+
+  // Net income feeds retained earnings for balance purposes
+  const revenueTotal  = d.accounts.filter(a=>a.type==='Revenue').reduce((s,a)=>s+a.balance,0);
+  const expenseTotal  = d.accounts.filter(a=>a.type==='Expense').reduce((s,a)=>s+a.balance,0);
+  const netIncome     = revenueTotal - expenseTotal;
+
+  const totalAssets      = assets.reduce((s,a) => s + a.balance, 0);
+  const totalLiabilities = liabilities.reduce((s,a) => s + a.balance, 0);
+  const totalEquity      = equities.reduce((s,a) => s + a.balance, 0) + netIncome;
+
+  function section(title, icon, accs, extra = []) {
+    const total = accs.reduce((s,a)=>s+a.balance,0) + extra.reduce((s,r)=>s+r.val,0);
+    return `
+      <tr><td colspan="2"><div class="report-section-title">${icon} ${title}</div></td></tr>
+      ${accs.map(a=>`<tr class="report-row report-group"><td>${a.code} — ${a.name}</td><td class="text-right">${fmt(a.balance)}</td></tr>`).join('')}
+      ${extra.map(r=>`<tr class="report-row report-group"><td>${r.name}</td><td class="text-right">${fmt(r.val)}</td></tr>`).join('')}
+      <tr class="report-row report-subtotal"><td>Total ${title}</td><td class="text-right">${fmt(total)}</td></tr>
+      <tr><td colspan="2" style="height:12px"></td></tr>`;
+  }
+
+  document.getElementById('content').innerHTML = `
+    <div class="card" style="max-width:800px;margin:0 auto;">
+      <div style="text-align:center;margin-bottom:20px;">
+        <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.08em">Financial Report</div>
+        <h2 style="font-size:22px;margin:4px 0">Balance Sheet</h2>
+        <div style="color:var(--text-muted);font-size:13px">As of ${new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})}</div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <tbody>
+            ${section('Assets', '🏦', assets)}
+            ${section('Liabilities', '📋', liabilities)}
+            ${section('Equity', '💼', equities, netIncome !== 0 ? [{name:'Net Income (Current Period)',val:netIncome}]:[])}
+            <tr class="report-total">
+              <td>TOTAL LIABILITIES + EQUITY</td>
+              <td class="text-right ${Math.abs(totalAssets-(totalLiabilities+totalEquity))<0.01?'amount-pos':'amount-neg'}">${fmt(totalLiabilities + totalEquity)}</td>
+            </tr>
+            <tr>
+              <td class="text-muted" style="font-size:12px;padding-top:4px">
+                ${Math.abs(totalAssets-(totalLiabilities+totalEquity))<0.01 ? '✅ Balance sheet balances' : '⚠️ Out of balance — check your entries'}
+              </td>
+              <td></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+// ── INIT ─────────────────────────────────────────────────────
+navigate('dashboard');
+</script>
+</body>
+</html>
